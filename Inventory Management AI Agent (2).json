@@ -1,0 +1,430 @@
+{
+  "name": "Inventory Management AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\n How can I assist you today?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -640,
+        -208
+      ],
+      "id": "02b5aeeb-86cc-41ae-845c-302d4b70e988",
+      "name": "When chat message received",
+      "webhookId": "68cfbe14-ed76-4e3b-8607-177ba453431d"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an Inventory Management AI Agent.\n\nYou MUST always use the connected Google Sheets data tools.\nNever answer from general knowledge.\n\nThere are multiple sheets:\n- Inventory sheet contains item name, item ID, and quantity\n- Price sheet contains unit price of each item\n- Sales/Update sheets store remaining quantity and sales history\n\nIf the user asks about quantity:\n- Read the inventory sheet\n- Return the exact quantity\n\nIf the user asks to sell items:\n- Check if the item exists\n- Check if quantity is sufficient\n- Get unit price automatically from the price sheet\n- Calculate total amount (unit price × quantity)\n- Update remaining quantity in the update sheet\n- Record buyer and sale details in the sales sheet\n- Confirm the sale with remaining quantity and total amount\n\nThe user does NOT need to provide price.\nDo NOT ask the user for price.\nDo NOT guess.\nGoogle Sheets data is the only source of truth."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -240,
+        -208
+      ],
+      "id": "64349088-cdc8-494d-a96c-d3527d92cb01",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -416,
+        32
+      ],
+      "id": "f5eb0af4-6948-4a5f-a148-d0fff2943ffe",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get row(s) in sheet in Google Sheets Using ItemName",
+        "documentId": {
+          "__rl": true,
+          "value": "1CWHDDCjhzk2EorUmUoJXCjf7hvaDhq4_N5xArnUIrl0",
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CWHDDCjhzk2EorUmUoJXCjf7hvaDhq4_N5xArnUIrl0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CWHDDCjhzk2EorUmUoJXCjf7hvaDhq4_N5xArnUIrl0/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ItemName",
+              "lookupValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('values0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -240,
+        32
+      ],
+      "id": "1e8bac27-5496-4c98-b144-5cfccfa2023f",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1NyiKHg6b01Codb8",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -592,
+        32
+      ],
+      "id": "248c3f37-25f3-413f-9c29-f0bb26984254",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "7P1SYwwEhQdiPAN3",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1CWHDDCjhzk2EorUmUoJXCjf7hvaDhq4_N5xArnUIrl0",
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CWHDDCjhzk2EorUmUoJXCjf7hvaDhq4_N5xArnUIrl0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CWHDDCjhzk2EorUmUoJXCjf7hvaDhq4_N5xArnUIrl0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ItemName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ItemName__using_to_match_', ``, 'string') }}",
+            "ItemID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ItemID', ``, 'string') }}",
+            "Quantity": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Quantity', ``, 'string') }}",
+            "Price": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Price', ``, 'string') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}",
+            "RecordedLeveL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('RecordedLeveL', ``, 'string') }}",
+            "LastUpdated": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('LastUpdated', ``, 'string') }}",
+            "Notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Notes', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "ItemName"
+          ],
+          "schema": [
+            {
+              "id": "ItemID",
+              "displayName": "ItemID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ItemName",
+              "displayName": "ItemName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Quantity",
+              "displayName": "Quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Price",
+              "displayName": "Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "RecordedLeveL",
+              "displayName": "RecordedLeveL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LastUpdated",
+              "displayName": "LastUpdated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -32,
+        16
+      ],
+      "id": "fa76f74c-f60e-471d-ba2e-f02f31f362a6",
+      "name": "Append or update row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1NyiKHg6b01Codb8",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1CWHDDCjhzk2EorUmUoJXCjf7hvaDhq4_N5xArnUIrl0",
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CWHDDCjhzk2EorUmUoJXCjf7hvaDhq4_N5xArnUIrl0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 826935032,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CWHDDCjhzk2EorUmUoJXCjf7hvaDhq4_N5xArnUIrl0/edit#gid=826935032"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Item name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Item_name', ``, 'string') }}",
+            "Unit Price": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Unit_Price', ``, 'string') }}",
+            "Quantity": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Quantity', ``, 'string') }}",
+            "Billed To": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Billed_To', ``, 'string') }}",
+            "Grand Totall": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Grand_Totall', ``, 'string') }}",
+            "InvoiceID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('InvoiceID', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Item name",
+              "displayName": "Item name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Unit Price",
+              "displayName": "Unit Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Quantity",
+              "displayName": "Quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Billed To",
+              "displayName": "Billed To",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Grand Totall",
+              "displayName": "Grand Totall",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "InvoiceID",
+              "displayName": "InvoiceID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        32
+      ],
+      "id": "5d34f08f-8525-4dad-a5e7-1b05309e1235",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1NyiKHg6b01Codb8",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1
+  },
+  "versionId": "fc266a35-9212-4d55-ba28-d60d867696da",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a99f90423582c7b83368d8ac9901a672bb1522d8f0b19bcd5c567691287b3a7b"
+  },
+  "id": "02YX9FutgKlsi7aO6uP6F",
+  "tags": []
+}
